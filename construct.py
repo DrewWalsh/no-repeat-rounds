@@ -230,7 +230,7 @@ def main():
     for q, width in ((4, 3), (5, 4), (7, 4), (7, 5), (7, 6)):
         for h in range(q):
             save(schedule_from_words(affine(q, h, width), q, 'Parallel lines through a truncated rectangular grid over a finite field.'))
-    for q in (9,11):
+    for q in (8,9,11):
         save(schedule_from_words(affine(q,0,q-1),q,'Nonvertical parallel lines on q−1 columns of an affine plane over a finite field.'))
     for q in range(2,8):
         for n in range(q+1,2*q+1):

@@ -37,6 +37,8 @@ def evidence(n, q):
         return 3, 'A four-column packing array on six symbols has at most 34 rows.', HEXARY
     if n == q*(q-1) and obstruction(q):
         return q, 'The extra round would make a nonsquare integer the square of a determinant.', REPO+'/blob/master/perfect-matching.md'
+    if (n,q) == (56,8):
+        return 8, 'A ninth round would give 28 permutations agreeing pairwise in exactly one position. The largest such set on nine labels has size 20.', REPO+'/blob/master/antipodal.md'
     h = q*q - n
     if 1 <= h < q and q % (q+1-h):
         return q, 'The full-table divisibility condition excludes the extra round.', REPO+'/blob/master/full-tables.md'
