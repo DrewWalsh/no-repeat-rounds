@@ -149,12 +149,68 @@ def check35():
     return count, tested
 
 
+def five_tracks(seats, full):
+    """Literal person-by-person tables for five rotating and three fixed rounds."""
+    start = seats.index(next(t for t in seats if seats.count(t) == 1))
+    without = seats[:start]+seats[start+1:]
+    for tail in sorted(set(permutations(without))):
+        initial = (seats[start],)+tail
+        moving = tracks(initial,tuple(tuple((x+j)%5 for x in range(5)) for j in range(5)))
+        phases = [(0,0,0)] if full is None else (
+            pair[:full]+(None,)+pair[full:] for pair in product(range(5),repeat=2))
+        for phase in phases:
+            people = list(moving)
+            for r,shift in enumerate(phase):
+                for x in range(5):
+                    # The two full tables are unique to their own orbit. Their
+                    # internal meetings can be checked without assigning bits.
+                    if shift is not None:
+                        people[x] |= 1 << (7*(5+r)+(x-shift)%5)
+            if any((x & y).bit_count() + (full is not None) >= 2
+                   for x,y in combinations(people,2)):
+                continue
+            yield tuple(people)
+
+
+def check_five():
+    def pair_up(left):
+        if not left:
+            yield ()
+        else:
+            for i in range(1,len(left)):
+                for tail in pair_up(left[1:i]+left[i+1:]):
+                    yield ((left[0],left[i]),)+tail
+    graphs = (((0,1),(0,2),(0,3),(4,5),(4,6),(5,6)),
+              ((0,1),(0,2),(0,3),(3,4),(4,5),(4,6)))
+    count = tested = 0
+    for edges in graphs:
+        regular = [tuple(t for t in range(7) if t not in edge) for edge in edges]
+        last = tuple(t for t in range(7) for _ in range(5-sum(t in row for row in regular)))
+        for full in pair_up(tuple(range(6))):
+            if any(set(edges[a]) & set(edges[b]) for a,b in full):
+                continue
+            rows = [list(five_tracks(regular[i],r)) for r,pair in enumerate(full) for i in pair]
+            for special in five_tracks(last,None):
+                count += 1
+                families = [[row for row in choices if compatible(special,row)] for choices in rows]
+                if all(families):
+                    tested += 1
+                    if admits_clique(families):
+                        raise ValueError('35 players: a feasible C5 schedule exists')
+    return count,tested
+
+
 if __name__ == '__main__':
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument('groups', choices=('C8','Q8','C7'), nargs='+')
+    p.add_argument('groups', choices=('C8','Q8','C7','C5'), nargs='+')
     args = p.parse_args()
     for name in args.groups:
         start = monotonic()
-        count, tested = check35() if name == 'C7' else check29(name)
+        if name == 'C5':
+            count, tested = check_five()
+        elif name == 'C7':
+            count, tested = check35()
+        else:
+            count, tested = check29(name)
         print(f'{name}: {count} profiles including subgroup choices, {tested} with '
               f'nonempty individual rows; no compatible completion ({monotonic()-start:.1f}s).', flush=True)

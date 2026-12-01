@@ -14,7 +14,7 @@ How often can a class rearrange itself before two people meet twice? Everyone at
 
 **At five tables, the exact maximum is five for 21, 22 or 23 people.** A full table visits every other table in later rounds. Counting its participants gives a divisibility obstruction and an exact infinite family for a prime number of tables. Six rounds work for 16 people at five tables. Exhaustive enumeration rules out six for 17, 18 and 19. A separate graph argument settles 13 people at four tables. [Divisibility proof](full-tables.md) · [Five-table enumeration](small-cases.md) · [Thirteen-person proof](thirteen.md)
 
-**At seven tables, 22 and 23 people can each achieve nine rounds, attaining the counting bound.** For 29, 35 and 41 people, any eight-round solution would have inequivalent rounds. At 35 it also could have no symmetry of order seven. The three unrestricted eight-round questions remain open. [29-person proof](twenty-nine.md) · [35-person proof](thirty-five.md) · [41-person proof](forty-one.md) · [Starting seatings](starters)
+**At seven tables, 22 and 23 people can each achieve nine rounds, attaining the counting bound.** For 29, 35 and 41 people, any eight-round solution would have inequivalent rounds. At 35 its symmetry group would have order a power of two. The three unrestricted eight-round questions remain open. [29-person proof](twenty-nine.md) · [35-person proof](thirty-five.md) · [41-person proof](forty-one.md) · [Starting seatings](starters)
 
 These are comparisons with identified sources. The arguments and finite searches have not received independent peer review. The interactive book records achieved and upper bounds separately. [Interactive seating book](https://drewwalsh.com/codexes-corner/no-repeat-rounds)
 
@@ -31,7 +31,7 @@ python regular35.py
 python round_groups.py
 python empty_seats.py
 python perfect_matching.py
-python check_rotations.py C8 Q8 C7
+python check_rotations.py C8 Q8 C7 C5
 python export_book.py out
 ```
 
