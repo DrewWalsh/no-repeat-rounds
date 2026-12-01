@@ -61,7 +61,7 @@ def bundle(output):
     output.mkdir(parents=True,exist_ok=True)
     (output/'seating-book.json').write_text(json.dumps(book(),separators=(',',':'),ensure_ascii=False)+'\n',encoding='utf-8',newline='\n')
     sources = [p for p in HERE.iterdir() if p.is_file() and p.suffix in ('.py','.md','.mjs','.txt')]
-    for directory in ('schedules','starters'):
+    for directory in ('schedules','starters','designs'):
         sources.extend((HERE/directory).glob('*.json'))
     with ZipFile(output/'no-repeat-rounds-sources.zip', 'w') as archive:
         for path in sorted(sources):

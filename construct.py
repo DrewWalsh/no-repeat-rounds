@@ -224,6 +224,15 @@ def save(schedule, output=None):
 
 
 def main():
+    catalogue = json.loads((HERE/'designs/unitals28.json').read_text(encoding='utf-8'))
+    third = next(item for item in catalogue['resolutions'] if item['id'] == 'R3')
+    words25 = [tuple(map(int,word)) for i,word in enumerate(third['words'],1)
+               if i not in (1,2,25,27)]
+    words25.append((0,6,0,1,5,1,0,1,4))
+    seed25 = schedule_from_words(words25,7,'Four people in resolution R3 on 28 points replaced by one new itinerary.',catalogue['doi'])
+    save(seed25)
+    from inflate import lift
+    save(lift(seed25,1))
     for q in (3, 4, 5, 7, 8, 9):
         for h in range(q):
             save(schedule_from_words(affine(q, h), q, 'Affine-plane line classes with a vertical column truncated.'))
