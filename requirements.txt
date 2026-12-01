@@ -1,0 +1,2 @@
+# Optional. Only search.py and repair.py require this package.
+python-sat==1.9.dev25

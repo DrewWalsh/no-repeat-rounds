@@ -1,0 +1,4 @@
+.solver-deps/
+.work/
+__pycache__/
+*.pyc
