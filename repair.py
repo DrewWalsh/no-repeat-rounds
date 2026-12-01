@@ -38,13 +38,14 @@ def extra_groups(n, q, used):
     return list(grow((),(1 << n)-1))
 
 
-def repair(seed, frozen, conflicts, unique_rotations=True):
+def repair(seed, frozen, conflicts, unique_rotations=True, target_rounds=None):
     packed = isinstance(seed['rounds'],int)
     cyclic = packed and 'starter' in seed and 'group' not in seed and not seed.get('fixedRounds')
     rounds = orbit_rounds(seed) if packed else seed['rounds']
     n,q,r = seed['players'],seed['tables'],len(rounds)
-    if not 1 <= frozen < r:
-        raise ValueError('keep between one round and one fewer than the total')
+    target_rounds = r if target_rounds is None else target_rounds
+    if not 1 <= frozen <= r or frozen >= target_rounds:
+        raise ValueError('keep existing rounds and leave at least one target round to find')
     used_pairs = list(map(meetings, rounds))
     tested, unknown = 0,0
     for fixed in combinations(range(r),frozen):
@@ -54,7 +55,7 @@ def repair(seed, frozen, conflicts, unique_rotations=True):
             continue
         used = set().union(*(used_pairs[i] for i in fixed))
         groups = extra_groups(n,q,used)
-        cnf,slots = encode_groups(n,q,r-frozen,groups)
+        cnf,slots = encode_groups(n,q,target_rounds-frozen,groups)
         with Solver(name='cadical195',bootstrap_with=cnf) as solver:
             if conflicts:
                 solver.conf_budget(conflicts)
@@ -81,8 +82,10 @@ if __name__ == '__main__':
     parser.add_argument('seed',type=Path)
     parser.add_argument('frozen',type=int)
     parser.add_argument('--conflicts',type=int,default=20000)
+    parser.add_argument('--rounds',type=int,help='target total, defaulting to the seed length')
     args = parser.parse_args()
-    witness,tested,unknown = repair(json.loads(args.seed.read_text()),args.frozen,args.conflicts)
+    witness,tested,unknown = repair(json.loads(args.seed.read_text()),args.frozen,args.conflicts,
+                                    target_rounds=args.rounds)
     if witness:
         save(witness)
     print(f'{tested} compatible subsets tested, {unknown} undecided, witness {witness is not None}')

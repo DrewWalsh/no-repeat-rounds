@@ -224,6 +224,9 @@ def save(schedule, output=None):
 
 
 def main():
+    from eight_tables import build as eight_table_schedules
+    for item in eight_table_schedules().values():
+        save(item)
     catalogue = json.loads((HERE/'designs/unitals28.json').read_text(encoding='utf-8'))
     third = next(item for item in catalogue['resolutions'] if item['id'] == 'R3')
     words25 = [tuple(map(int,word)) for i,word in enumerate(third['words'],1)
@@ -233,6 +236,9 @@ def main():
     save(seed25)
     from inflate import lift
     save(lift(seed25,1))
+    from frame_lift import lift as frame_lift
+    for weight in (8,9):
+        save(frame_lift(seed25,weight))
     for q in (3, 4, 5, 7, 8, 9):
         for h in range(q):
             save(schedule_from_words(affine(q, h), q, 'Affine-plane line classes with a vertical column truncated.'))

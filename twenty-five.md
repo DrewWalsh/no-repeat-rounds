@@ -40,3 +40,30 @@ For four rooms on one line, label the positions of each with the 28 elements of 
 Run the same 28 rounds on all lines of that outer parallel class. Every cross-room pair meets exactly once. Each unused position removes one person from a different four-room table, leaving three triples per round. This adds 28(u−1)/3 rounds to the initial nine. Only three pairs remain, too few to fund one more round. Both the 109-person and 445-person instances were expanded and checked pair by pair.
 
 The same construction accepts any nine-round, seven-table seed on 28−s people with 0 ≤ s ≤ 7. Its larger instances have exactly s(s−1)/2 absent pairs, all inherited from the seed. This includes the previously constructed 22- and 23-person schedules. The use of transversal designs to combine group-divisible designs is standard. [Miller, Valkov and Abel on resolvable design constructions](https://doi.org/10.3390/sym18020269)
+
+## Every twelfth chair
+
+**For every integer j ≥ 0, exactly 37+4j rounds are possible for 109+12j people at 28+3j tables.** Three tables have three people in each round and all other tables have four. The only pairs that never meet are the original newcomer's three absent partnerships. Thus 121 people have an exact maximum of 41 rounds, 133 people have 45, and 145 have 49.
+
+Ge, Greig, Ling and Rees prove the embedding needed here. For every v ≥ 112 with v ≡ 4 modulo 12, there is a resolvable four-person design on v points with a resolvable 28-point subdesign. Each internal parallel class sits within a single parallel class of the complete design. In their Theorem 56 take a = 9 and b = (v−1)/3, with b ≡ 1 modulo 4. The potentially excluded set S₉ is empty in Theorem 53. This is an existence theorem for the outside of the room. The 25-person schedule supplies the inside. [Ge, Greig, Ling and Rees, Theorems 53 and 56](https://doi.org/10.1016/j.disc.2006.06.033)
+
+Remove the 28-point subdesign's blocks from its nine internal rounds. The remaining blocks in those rounds cover exactly the v−28 outsiders. Pair those blocks with any nine-round, seven-table seed on 28−s people. Assign its people distinct names from the 28 original slots. In every other round the 28 slots lie at distinct tables, since every pair of slots already met inside. Leave the s unassigned slots empty in those rounds. Each round now has s triples, with all remaining tables full.
+
+Every outsider still meets every other outsider. Each retained person inside meets every outsider once, because their assigned slot had precisely those meetings in the complete design. Only the seed determines the missing pairs. There are s(s−1)/2, obtained by subtracting the seed's nine rounds of pair meetings from all pairs in the seed. The larger seating has (v−1)/3 rounds. For v ≥ 112 and s ≤ 7, one more round would use 3v/2−3s pairs, more than the s(s−1)/2 left. This proves optimality.
+
+Besides s = 3, the notebook has nine-round seeds for **s = 0, 1, 5, 6 and 7**. For s = 7 use nine of the ten rounds of the 21-person Kirkman system. The same argument gives an exact maximum of 37+4j rounds for all six roster sizes v−s at v/4 tables. A nine-round seed at 26 or 24 would settle the two remaining values s = 2 and s = 4 throughout this progression.
+
+## Building the 121- and 133-person examples directly
+
+The program constructs both sizes using five groups. Start in the sixteen-point affine plane over the four-element field. Keep one distinguished point aside. The five lines through it divide the other fifteen points into five groups of three. In each direction, discard the line through the distinguished point. The three remaining lines cover every point outside the group they miss. Every pair in different groups still meets exactly once.
+
+Replace each of the fifteen points by h positions, where h is 8 or 9. Each retained line has four original points. Use the h-element field to meet all pairs between their four sets of positions in h rounds. For slope a and table b, take position b−ja in set j, using four distinct field elements j. The result has five groups of 3h positions. Each group is omitted by h partial rounds, and all cross-group pairs meet once.
+
+At h = 8 add four shared positions to the 24 positions in each group. In a full 28-person design let those four shared positions form a table in one round. The other eight local rounds fill the eight partial rounds that miss this group. The remaining six tables on its 24 positions join the corresponding tables for the other four groups in a final round, with one copy of the four shared positions' table. This gives 124 positions and a 28-position room whose nine rounds can be replaced. At h = 9 add just one shared position to each group of 27. All nine local rounds fill partial rounds. This gives 136 positions and the same kind of room.
+
+Filling these two rooms with the 25-person seed gives 7,257 distinct meetings for 121 people and 8,775 for 133. These are explicit schedules. The general existence theorem also applies at sizes for which the notebook has no exported seating. [Frame construction](frame_lift.py) · [121-person schedule](schedules/121-31.json) · [133-person schedule](schedules/133-34.json)
+
+```sh
+python frame_lift.py schedules/25-7.json 8
+python frame_lift.py schedules/25-7.json 9
+```

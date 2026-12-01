@@ -173,7 +173,7 @@ def search(item,target,removed_count,subsets,limits,label):
                 for slot in bits(tracks[i][0]):
                     rounds[slot//q][slot%q].append(p)
             result = dict(players=target,tables=q,rounds=rounds,
-                          construction=f'Replaced {removed_count} members of {label} by {incoming} new itineraries.')
+                          construction=f'An itinerary exchange from {label} with {removed_count} departures and {incoming} arrivals.')
             if 'source' in item:
                 result['source'] = item['source']
             verify(result)
