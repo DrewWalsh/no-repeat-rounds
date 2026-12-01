@@ -5,8 +5,8 @@ from math import comb, isqrt
 
 
 def obstruction(q):
-    """Return the required square that fails, or None. The graph theorem needs q ≥ 6."""
-    if q < 6:
+    """Return the failed square condition, if any, for q ≥ 3."""
+    if q < 3:
         return None
     exponent = (q-1)*(q-2)//2
     required = q+1 if exponent%2 else q-1
@@ -82,11 +82,10 @@ def small_example():
 if __name__ == '__main__':
     small_example()
     print('Positive control: six people, three tables, four rounds, actual inverse pairs and integer factors.')
-    for q in (3,6,7,8,9,10,11,13,16):
+    for q in (3,4,5,6,7,8,9,10,11,13,16):
         exponent = comb(q-1,2)
         determinants = tuple(map(determinant,grams(q)))
         assert determinants == ((q+1)**exponent,(q-1)**(exponent+1))
-        if q >= 6:
-            square = all(isqrt(x)**2 == x for x in determinants)
-            assert square == (obstruction(q) is None)
+        square = all(isqrt(x)**2 == x for x in determinants)
+        assert square == (obstruction(q) is None)
         print(f'{q} tables: exact determinants agree, required nonsquare = {obstruction(q)}.')

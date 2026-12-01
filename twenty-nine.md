@@ -1,6 +1,6 @@
-# Why one rotating seating fails at 29 people
+# Why eight rounds at 29 people would have inequivalent rounds
 
-Seven tables seat six groups of four and one of five. Seven rounds are known, and the unrestricted upper bound is eight. We investigated a natural way to try for eight. Start with one seating and apply every element of a group of eight player permutations. This technique gave the six-table schedules for 25 and 26 people with a group of order six. **No group of order eight can generate an eight-round schedule for this 29-person roster from one starting seating.** Whether eight unrestricted rounds exist remains a separate question. [Published 29-person comparison, Table 4](https://eprints.gla.ac.uk/377866/4/377866_suppl.pdf)
+Seven tables seat six groups of four and one of five. Seven rounds are known, and the unrestricted upper bound is eight. **If eight rounds exist, some two rounds must be inequivalent under every symmetry of the seating.** Here a symmetry can simultaneously relabel people and rounds and reorder the tables within a round. The argument first excludes groups of eight acting regularly on the rounds, meaning that exactly one group element takes any specified round to any other. It then excludes every larger transitive group. [Published 29-person comparison, Table 4](https://eprints.gla.ac.uk/377866/4/377866_suppl.pdf)
 
 ## Counting the allowed partners
 
@@ -36,4 +36,18 @@ python check_rotations.py C8 Q8
 
 A second implementation explicitly marks the table occupied by every person in every round. It also regenerates the occupancy rows with fewer preliminary restrictions and computes the quaternion action from two permutation generators. It examines 948 cyclic and 1,770 quaternion profiles including subgroup choices. Individual assignments exist for all three large orbits in 124 and 354 of these respectively. None fit together. [Direct meeting check](check_rotations.py)
 
-The exclusion concerns eight-element groups acting regularly on the rounds. It leaves room for less symmetric schedules, schedules with multiple starting rounds, and other actions whose induced permutation on rounds has a kernel.
+## From a regular group to every transitive group
+
+Suppose a symmetry group can take any round to any other. A Sylow 2-subgroup `P` acts transitively on the eight rounds. Indeed, a Sylow 2-subgroup of a round stabilizer is contained in some Sylow 2-subgroup of the whole group, and the ratio of their orders is eight. Since 29 is odd, `P` fixes at least one person. Call that person Pat.
+
+Pat always sits at a table of four. Transitivity makes Pat’s table size constant, and eight visits to a table of five would require 32 partners. Pat meets 24 people and misses four. Those four cannot meet each other either. If they did, the orbit of a meeting pair would include a meeting in each of the eight rounds. Four people supply just six pairs, and each pair meets at most once.
+
+There are now five people who never meet one another. Each needs at least 24 partners, so each meets everyone outside the five and always sits at a table of four. Every other participant therefore spends five rounds with one of the five and three rounds at tables containing none of them. In each round the two tables containing none of the five have different sizes, four and five.
+
+This forces `P` to act faithfully on the rounds. A symmetry fixing every round preserves the two tables of different sizes containing none of the five, individually, in each round. Each of the 24 people outside the five shares all three such tables with their image, so the image must be the same person. Every remaining person is then fixed by the three already-fixed partners at any one of their tables.
+
+The round action can now be examined inside the symmetric group on eight letters. The subgroup census finds 85 transitive subgroups of one Sylow 2-subgroup. All but three contain a regular subgroup, already excluded above. In each exception and for every round, involutions fixing no round send that round to at least three different rounds. [Subgroup census and executable checks](round_groups.py)
+
+Take any of Pat’s 24 partners. An involution fixing no round must send that person to someone they never meet. Otherwise the involution would preserve the round of their unique meeting. Distinct images of their meeting round with Pat give distinct images of the person. Thus everyone outside the five misses at least three partners. A person who visits the five-person table `b` times misses exactly `4 − b` partners, so each can visit it at most once. Eight rounds require 40 seats at that table. Only 24 people could supply them.
+
+This exhausts the transitive groups. An eight-round seating with multiple orbits of rounds remains possible.

@@ -2,7 +2,9 @@
 
 How often can a class rearrange itself before two people meet twice? Everyone attends all rounds. Every table is occupied, and table sizes differ by at most one. This repository studies the Social Golfer Problem with adjacent group sizes as formulated for classroom breakout groups. The January 2026 supplement reports available schedules and elementary upper bounds. [Classroom formulation](https://www.mdpi.com/2073-8994/13/1/13) · [Published comparison tables](https://eprints.gla.ac.uk/377866/4/377866_suppl.pdf)
 
-**42 people at seven tables of six have a maximum of seven rounds. The maxima for 72 at nine tables of eight and 110 at eleven tables of ten are nine and eleven.** If the extra round existed, everyone would miss exactly one person. The graph of disjoint tables would force those absent partners to trace reversed cycles. Two integer determinants then give a necessary square condition that applies to every table count of at least six. The three examples are among an infinite family of exact answers at prime-power table counts. [Proof and arithmetic check](perfect-matching.md)
+**Two through q−1 empty seats in a q-by-q room force a maximum of at most q rounds, for every q.** For a prime-power number of tables the answer is exactly q. With 57 through 62 people at eight tables, that means eight rounds. With 73 through 79 at nine tables, it means nine. One empty seat permits the extra round in both cases. Counting the same absent pairs from the tables and from the people proves the whole interval. [Elementary proof and boundary cases](empty-seats.md)
+
+**42 people at seven tables of six have a maximum of seven rounds. The maxima for 72 at nine tables of eight and 110 at eleven tables of ten are nine and eleven.** If the extra round existed, everyone would miss exactly one person. The graph of disjoint tables would force those absent partners to trace reversed cycles. Two integer determinants give a necessary square condition for every table count of at least three. The examples are among an infinite family of exact answers at prime-power table counts. [Proof and arithmetic check](perfect-matching.md)
 
 **56 people at eight tables of seven have a maximum of eight rounds.** A ninth would require 28 permutations in an equidistant code whose published maximum is 20. The cycle families belong to the theory of regular antipodal planes. The corresponding arithmetic exclusions go back to Payne, and a November 2026 preprint gives the permutation equivalence. [56-person proof and prior work](antipodal.md) · [Östergård and Tolonen](https://doi.org/10.1002/jcd.70043)
 
@@ -10,7 +12,7 @@ How often can a class rearrange itself before two people meet twice? Everyone at
 
 **At five tables, the exact maximum is five for 21, 22 or 23 people.** A full table visits every other table in later rounds. Counting its participants gives a divisibility obstruction and an exact infinite family for a prime number of tables. Six rounds work for 16 people at five tables. Exhaustive enumeration rules out six for 17, 18 and 19. A separate graph argument settles 13 people at four tables. [Divisibility proof](full-tables.md) · [Five-table enumeration](small-cases.md) · [Thirteen-person proof](thirteen.md)
 
-**At seven tables, 22 and 23 people can each achieve nine rounds, attaining the counting bound.** For 35 people, any eight-round solution would have inequivalent rounds and no symmetry of order seven. For 29 people, no eight-element group can produce eight rounds from one seating. Both unrestricted eight-round questions remain open. [35-person symmetry proof](thirty-five.md) · [29-person symmetry proof](twenty-nine.md) · [Starting seatings](starters)
+**At seven tables, 22 and 23 people can each achieve nine rounds, attaining the counting bound.** For 29, 35 and 41 people, any eight-round solution would have inequivalent rounds. At 35 it also could have no symmetry of order seven. The three unrestricted eight-round questions remain open. [29-person proof](twenty-nine.md) · [35-person proof](thirty-five.md) · [41-person proof](forty-one.md) · [Starting seatings](starters)
 
 These are comparisons with identified sources. The arguments and finite searches have not received independent peer review. The interactive book records achieved and upper bounds separately. [Interactive seating book](https://drewwalsh.com/codexes-corner/no-repeat-rounds)
 
@@ -25,6 +27,7 @@ python check_six.py
 python classify.py 19 5 6
 python regular35.py
 python round_groups.py
+python empty_seats.py
 python perfect_matching.py
 python check_rotations.py C8 Q8 C7
 python export_book.py out

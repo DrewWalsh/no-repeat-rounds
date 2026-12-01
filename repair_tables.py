@@ -31,11 +31,14 @@ def thaw(rounds, keep, rng):
     return fixed,used
 
 
-def replacement(n, q, rounds, fixed, used, budget):
+def replacement(n, q, rounds, fixed, used, budget, leave=None):
     roster=set(range(1,n+1))
     k,big=divmod(n,q)
     cnf,pool=CNF(),IDPool()
     records, by_pair, preferred = [],{},[]
+    if leave is not None and used & leave:
+        return None
+    forbidden = used if leave is None else used | leave
     for r,held in enumerate(fixed):
         free=sorted(roster-{p for table in held for p in table})
         sizes=Counter({k:q-big})
@@ -51,7 +54,7 @@ def replacement(n, q, rounds, fixed, used, budget):
             by_size=[]
             for group in combinations(free,size):
                 pairs=list(combinations(group,2))
-                if any(e in used for e in pairs):
+                if any(e in forbidden for e in pairs):
                     continue
                 v=pool.id((r,group))
                 for e in pairs:
@@ -74,6 +77,13 @@ def replacement(n, q, rounds, fixed, used, budget):
     for vars_ in by_pair.values():
         if len(vars_)>1:
             cnf.extend(CardEnc.atmost(vars_,bound=1,vpool=pool,encoding=EncType.seqcounter))
+    if leave is not None:
+        for pair in combinations(sorted(roster),2):
+            if pair not in forbidden:
+                options = by_pair.get(pair)
+                if not options:
+                    return None
+                cnf.append(options)
     with Solver(name='cadical195',bootstrap_with=cnf) as solver:
         solver.set_phases(preferred)
         solver.conf_budget(budget)

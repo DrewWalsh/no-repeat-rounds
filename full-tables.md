@@ -1,5 +1,7 @@
 # When a sixth round is impossible
 
+The later [two-empty-seat theorem](empty-seats.md) settles every intermediate number of empty seats, including the cases left undecided by divisibility below.
+
 For 21, 22 or 23 people at five tables of four or five, the maximum is **five rounds**. The same person can attend every round, and no two people sit together twice. The five-round lower bounds are published in Table 4 of the Glasgow supplement. Here is an upper bound that works for all three rosters and for a family of larger ones. [Miller, Valkov and Abel, supplementary tables](https://eprints.gla.ac.uk/377866/4/377866_suppl.pdf)
 
 ## A divisibility condition

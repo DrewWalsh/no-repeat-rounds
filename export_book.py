@@ -40,8 +40,8 @@ def evidence(n, q):
     if (n,q) == (56,8):
         return 8, 'A ninth round would give 28 permutations agreeing pairwise in exactly one position. The largest such set on nine labels has size 20.', REPO+'/blob/master/antipodal.md'
     h = q*q - n
-    if 1 <= h < q and q % (q+1-h):
-        return q, 'The full-table divisibility condition excludes the extra round.', REPO+'/blob/master/full-tables.md'
+    if 2 <= h < q:
+        return q, 'Counting absent pairs at the tables missed by one small group excludes an extra round.', REPO+'/blob/master/empty-seats.md'
     return arithmetic, 'Counting distinct pairs gives the upper bound.', PAPER
 
 

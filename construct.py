@@ -224,7 +224,7 @@ def save(schedule, output=None):
 
 
 def main():
-    for q in (3, 4, 5, 7):
+    for q in (3, 4, 5, 7, 8, 9):
         for h in range(q):
             save(schedule_from_words(affine(q, h), q, 'Affine-plane line classes with a vertical column truncated.'))
     for q, width in ((4, 3), (5, 4), (7, 4), (7, 5), (7, 6)):
