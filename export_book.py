@@ -7,6 +7,7 @@ from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 from construct import HERE
+from perfect_matching import obstruction
 from verify import verify
 
 
@@ -20,6 +21,8 @@ def evidence(n, q):
     arithmetic = comb(n,2) // ((q-extra)*comb(k,2)+extra*comb(k+1,2))
     if (n,q) == (13,4):
         return 4, 'Five rounds would require two disjoint one-factorizations of the six-letter graph.', REPO+'/blob/master/thirteen.md'
+    if q == 4 and n in (11,12):
+        return 4, 'Every first-two-round arrangement was enumerated, and none has three compatible further rounds.', REPO+'/blob/master/atlas.md'
     if q == 5 and n in (17,18,19):
         return 5, 'All possible first-two-round grids and their compatible continuations were enumerated.', REPO+'/blob/master/small-cases.md'
     if (n,q) == (20,5):
@@ -32,6 +35,8 @@ def evidence(n, q):
         if n <= 34:
             return 4, 'A five-column packing array on six symbols has at most 31 rows.', HEXARY
         return 3, 'A four-column packing array on six symbols has at most 34 rows.', HEXARY
+    if n == q*(q-1) and obstruction(q):
+        return q, 'The extra round would make a nonsquare integer the square of a determinant.', REPO+'/blob/master/perfect-matching.md'
     h = q*q - n
     if 1 <= h < q and q % (q+1-h):
         return q, 'The full-table divisibility condition excludes the extra round.', REPO+'/blob/master/full-tables.md'
@@ -52,14 +57,15 @@ def book():
 
 def bundle(output):
     output.mkdir(parents=True,exist_ok=True)
-    (output/'seating-book.json').write_text(json.dumps(book(),separators=(',',':'),ensure_ascii=False)+'\n',encoding='utf-8')
+    (output/'seating-book.json').write_text(json.dumps(book(),separators=(',',':'),ensure_ascii=False)+'\n',encoding='utf-8',newline='\n')
     sources = [p for p in HERE.iterdir() if p.is_file() and p.suffix in ('.py','.md','.mjs','.txt')]
     for directory in ('schedules','starters'):
         sources.extend((HERE/directory).glob('*.json'))
     with ZipFile(output/'no-repeat-rounds-sources.zip', 'w') as archive:
         for path in sorted(sources):
             entry = ZipInfo('no-repeat-rounds/'+path.relative_to(HERE).as_posix(),date_time=(2026,12,1,0,0,0))
-            archive.writestr(entry,path.read_bytes(),compress_type=ZIP_DEFLATED)
+            content = path.read_text(encoding='utf-8').encode('utf-8')
+            archive.writestr(entry,content,compress_type=ZIP_DEFLATED)
 
 
 if __name__ == '__main__':

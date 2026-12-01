@@ -1,2 +1,2 @@
-# Optional. Only search.py and repair.py require this package.
+# Optional SAT searches: search.py, repair.py and repair_tables.py.
 python-sat==1.9.dev25

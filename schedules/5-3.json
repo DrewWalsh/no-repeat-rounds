@@ -1,0 +1,12 @@
+{
+  "players": 5,
+  "tables": 3,
+  "construction": "Round-robin matchings balanced by alternating paths.",
+  "rounds": [
+    [[2, 5], [3, 4], [1]],
+    [[1, 5], [2, 3], [4]],
+    [[1, 4], [3, 5], [2]],
+    [[1, 3], [2, 4], [5]],
+    [[1, 2], [4, 5], [3]]
+  ]
+}

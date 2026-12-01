@@ -2,11 +2,15 @@
 
 How often can a class rearrange itself before two people meet twice? Everyone attends all rounds. Every table is occupied, and table sizes differ by at most one. This repository studies the Social Golfer Problem with adjacent group sizes as formulated for classroom breakout groups. The January 2026 supplement reports available schedules and elementary upper bounds. [Classroom formulation](https://www.mdpi.com/2073-8994/13/1/13) · [Published comparison tables](https://eprints.gla.ac.uk/377866/4/377866_suppl.pdf)
 
-**Six tables are completely classified for every roster.** Nineteen people can meet for seven rounds. Twenty-five through 31 can meet for six, 32 through 34 for four, and 35 or 36 for three. The complete table covers singleton groups and rosters too large for a second round. The upper bounds use packing-array results, including Sadhu’s November preprint. Each lower bound has a plain JSON witness. [Complete six-table classification](six-tables.md) · [Published packing-array bounds](https://arxiv.org/abs/2608.01606)
+**42 people at seven tables of six have a maximum of seven rounds. The maxima for 72 at nine tables of eight and 110 at eleven tables of ten are nine and eleven.** If the extra round existed, everyone would miss exactly one person. The graph of disjoint tables would force those absent partners to trace reversed cycles. Two integer determinants then give a necessary square condition that applies to every table count of at least six. The three examples are among an infinite family of exact answers at prime-power table counts. [Proof and arithmetic check](perfect-matching.md)
+
+**Every roster with two through six tables is classified.** The 70 finite cases between all-singleton and one-round rooms have independently checked JSON schedules. At six tables, 19 people can meet for seven rounds. Twenty-five through 31 can meet for six, 32 through 34 for four, and 35 or 36 for three. Several upper bounds use Sadhu’s November preprint. [Small-table atlas](atlas.md) · [Six-table classification](six-tables.md) · [Published packing-array bounds](https://arxiv.org/abs/2608.01606)
 
 **At five tables, the exact maximum is five for 21, 22 or 23 people.** A full table visits every other table in later rounds. Counting its participants gives a divisibility obstruction and an exact infinite family for a prime number of tables. Six rounds work for 16 people at five tables. Exhaustive enumeration rules out six for 17, 18 and 19. A separate graph argument settles 13 people at four tables. [Divisibility proof](full-tables.md) · [Five-table enumeration](small-cases.md) · [Thirteen-person proof](thirteen.md)
 
-These are comparisons with identified sources. The mathematical arguments and the finite searches have not received independent peer review. Open seven-table instances are recorded with separate achieved and upper bounds. [Interactive seating book](https://drewwalsh.com/codexes-corner/no-repeat-rounds)
+**At seven tables, 22 and 23 people can each achieve nine rounds, attaining the counting bound.** For 35 people, any eight-round solution would have inequivalent rounds and no symmetry of order seven. For 29 people, no eight-element group can produce eight rounds from one seating. Both unrestricted eight-round questions remain open. [35-person symmetry proof](thirty-five.md) · [29-person symmetry proof](twenty-nine.md) · [Starting seatings](starters)
+
+These are comparisons with identified sources. The arguments and finite searches have not received independent peer review. The interactive book records achieved and upper bounds separately. [Interactive seating book](https://drewwalsh.com/codexes-corner/no-repeat-rounds)
 
 ## Reproduce
 
@@ -17,6 +21,10 @@ python verify.py
 python construct.py
 python check_six.py
 python classify.py 19 5 6
+python regular35.py
+python round_groups.py
+python perfect_matching.py
+python check_rotations.py C8 Q8 C7
 python export_book.py out
 ```
 

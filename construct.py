@@ -13,28 +13,21 @@ HILL = 'https://sites.math.rutgers.edu/~zeilberg/akherim/RHcoding.pdf#page=132'
 
 
 def affine(q, holes, width=None):
-    """Use columns of AG(2,q) and truncate one of them; q is prime or four."""
+    """Use columns of AG(2,q) and truncate one of them for a prime power q."""
     width = q if width is None else width
     if not 2 <= width <= q:
         raise ValueError('grid width must lie between two and the field order')
-    if q != 4 and (q < 2 or any(q % d == 0 for d in range(2, int(q ** 0.5) + 1))):
-        raise ValueError('implemented field orders are primes and four')
+    from finite_field import field
+    subtract,multiply = field(q)
     if not 0 <= holes < q:
         raise ValueError('holes must be between zero and q−1')
-
-    def intercept(x, y, slope):
-        if q != 4:
-            return (y - slope * x) % q
-        # Elements of GF(4) are binary polynomials modulo x²+x+1.
-        product = (x if slope & 1 else 0) ^ (x << 1 if slope & 2 else 0)
-        return y ^ product ^ (7 if product & 4 else 0)
 
     words = []
     for x in range(width):
         for y in range(q):
             if x == 0 and y < holes:
                 continue
-            row = tuple(intercept(x, y, m) for m in range(q))
+            row = tuple(subtract(y,multiply(m,x)) for m in range(q))
             words.append(row + (x,) if width == q and holes <= 1 else row)
     return words
 
@@ -67,9 +60,11 @@ def hexary18():
     return [tuple(int(s) for s in row) for row in zip(*columns, strict=True)]
 
 
-def pairs_at_six_tables(n):
-    """Equitably color a round-robin tournament so each round has n−6 pairs."""
-    per_round = n-6
+def pair_rounds(n, tables):
+    """Equitably color the complete graph so each round has n−tables pairs."""
+    if not tables < n <= 2*tables:
+        raise ValueError('pair rounds require groups of one or two')
+    per_round = n-tables
     number, leftovers = divmod(n*(n-1)//2, per_round)
     wheel = list(range(1, n+1)) + ([0] if n%2 else [])
     colors = []
@@ -108,7 +103,7 @@ def pairs_at_six_tables(n):
     for color in colors:
         used={v for edge in color for v in edge}
         rounds.append([list(edge) for edge in sorted(color)]+[[v] for v in range(1,n+1) if v not in used])
-    item=dict(players=n,tables=6,rounds=rounds,construction='Round-robin matchings balanced by alternating paths.')
+    item=dict(players=n,tables=tables,rounds=rounds,construction='Round-robin matchings balanced by alternating paths.')
     verify(item)
     return item
 
@@ -179,6 +174,9 @@ def as_words(schedule):
 
 def orbit_rounds(starter):
     """Apply a player permutation to the given seating for the requested rounds."""
+    if 'group' in starter:
+        from group_actions import group_rounds
+        return group_rounds(starter)
     image = [0]
     for length in starter['cycles']:
         start = len(image)
@@ -200,6 +198,8 @@ def develop(starter):
     item = dict(players=starter['players'], tables=starter['tables'],
                 construction='A seating developed by a cyclic permutation of the participants.',
                 rounds=orbit_rounds(starter))
+    if 'group' in starter:
+        item['construction']='A starting seating developed under the '+starter['group']+' group action.'
     verify(item)
     return item
 
@@ -219,19 +219,29 @@ def save(schedule, output=None):
              '  "rounds": [']
     lines.extend('    ' + json.dumps(round_) + (',' if i+1 < len(schedule['rounds']) else '')
                  for i, round_ in enumerate(schedule['rounds']))
-    path.write_text('\n'.join(lines + ['  ]', '}', '']), encoding='utf-8')
+    path.write_text('\n'.join(lines + ['  ]', '}', '']), encoding='utf-8', newline='\n')
     print(f'{path.stem}: {len(schedule["rounds"])} rounds')
 
 
 def main():
-    for q in (4, 5):
+    for q in (3, 4, 5, 7):
         for h in range(q):
             save(schedule_from_words(affine(q, h), q, 'Affine-plane line classes with a vertical column truncated.'))
-    for q, width in ((5, 4), (7, 5)):
+    for q, width in ((4, 3), (5, 4), (7, 4), (7, 5), (7, 6)):
         for h in range(q):
-            save(schedule_from_words(affine(q, h, width), q, 'Parallel lines through a truncated rectangular grid over a prime field.'))
-    for n in range(7,13):
-        save(pairs_at_six_tables(n))
+            save(schedule_from_words(affine(q, h, width), q, 'Parallel lines through a truncated rectangular grid over a finite field.'))
+    for q in (9,11):
+        save(schedule_from_words(affine(q,0,q-1),q,'Nonvertical parallel lines on q−1 columns of an affine plane over a finite field.'))
+    for q in range(2,8):
+        for n in range(q+1,2*q+1):
+            save(pair_rounds(n,q))
+    from maximal_arc import arc28, truncated_arc
+    for n in (24,25,26):
+        save(schedule_from_words(truncated_arc(n),7,'Eight parallel classes of a Denniston arc after removing people from one omitted block.',
+                                 'https://arxiv.org/abs/1606.00697'))
+    for n in (27,28):
+        save(schedule_from_words(arc28()[:n],7,'Secants of a degree-four Denniston arc in the affine plane of order eight.',
+                                 'https://arxiv.org/abs/1606.00697'))
     for n in range(16,19):
         save(schedule_from_words(truncate(hexary18(),n,6),6,'Balanced subset of Sadhu’s eight-column array.',SADHU))
     for players in range(25, 32):
@@ -252,6 +262,13 @@ def main():
             for n in (21,22,23):
                 words=truncate(as_words(item),n,6)
                 save(schedule_from_words(words,6,'Removing mutually unacquainted people from the 24-person seven-round schedule.'))
+        if (item['players'],item['tables']) == (21,7):
+            words = as_words(item)
+            save(schedule_from_words(words[:-1],7,'Removal of one person from a Kirkman triple system on 21 people.'))
+            for n in (18,19):
+                omitted = [i for i,w in enumerate(words) if w[-1] == 0][:21-n]
+                shortened = [w[:-1] for i,w in enumerate(words) if i not in omitted]
+                save(schedule_from_words(shortened,7,'Nine classes of a 21-person Kirkman triple system with a block truncated.'))
 
 
 if __name__ == '__main__':

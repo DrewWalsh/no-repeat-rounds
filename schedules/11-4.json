@@ -1,0 +1,11 @@
+{
+  "players": 11,
+  "tables": 4,
+  "construction": "Parallel lines through a truncated rectangular grid over a finite field.",
+  "rounds": [
+    [[4, 8], [1, 5, 9], [2, 6, 10], [3, 7, 11]],
+    [[5, 10], [1, 4, 11], [2, 7, 8], [3, 6, 9]],
+    [[6, 11], [1, 7, 10], [2, 4, 9], [3, 5, 8]],
+    [[7, 9], [1, 6, 8], [2, 5, 11], [3, 4, 10]]
+  ]
+}

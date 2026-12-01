@@ -119,9 +119,68 @@ function shuffle() {
 const epoch=32000;
 const temperatures = Array.from({length:256},(_,i)=>1.35*Math.pow(0.045/1.35,i/255));
 let used=0;
+if (symmetry.initial) {
+  if (symmetry.initial.length !== starterCount) throw Error("Incorrect initial starter count");
+  const layout=[];
+  for (const round of symmetry.initial) {
+    const ordered=[...round].sort((a,b)=>b.length-a.length);
+    if (ordered.map(g=>g.length).sort((a,b)=>a-b).join(",")!==expectedSizes ||
+        ordered.flat().sort((a,b)=>a-b).some((v,i)=>v!==i+1)) throw Error("Invalid starting partition");
+    layout.push(...ordered.flat().map(p=>p-1));
+  }
+  rebuild(layout); best=energy; bestSeats=[...seats];
+}
+function tabuSearch() {
+  const tabu=new Int32Array(starterCount*players*tables);
+  let sinceBest=0;
+  if (!bestSeats) {
+    rebuild(Array.from({length:starterCount},shuffle).flat());
+    best=energy; bestSeats=[...seats];
+  }
+  while (used<steps && best>0) {
+    if (sinceBest>=1800) {
+      rebuild(bestSeats);
+      for(let k=0, count=3+integer(9); k<count; k++) swap(...move());
+      tabu.fill(0);
+      sinceBest=0;
+    }
+    let conflicts=0, first=-1, second=-1;
+    for (const group of groups) for (let i=1;i<group.length;i++) for(let j=0;j<i;j++) {
+      const a=group[i],b=group[j],key=orbit[seats[a]*players+seats[b]];
+      if ((counts[key]>1 || short[key]) && integer(++conflicts)===0) { first=a;second=b; }
+    }
+    if (!conflicts) {
+      best=energy; bestSeats=[...seats]; break;
+    }
+    const offset=Math.floor(first/players)*players;
+    let bestMove=Infinity, ties=0, selectedA=-1, selectedB=-1;
+    for (const a of [first,second]) for (let b=offset;b<offset+players;b++) {
+      if(tableOf[a]===tableOf[b]) continue;
+      const p=seats[a],q=seats[b];
+      const barred=tabu[(offset+p)*tables+tableOf[b]%tables]>used || tabu[(offset+q)*tables+tableOf[a]%tables]>used;
+      swap(a,b);
+      const score=energy;
+      swap(a,b);
+      if (barred && score>=best) continue;
+      if (score<bestMove || (score===bestMove && integer(++ties)===0)) {
+        if(score<bestMove) ties=1;
+        bestMove=score;selectedA=a;selectedB=b;
+      }
+    }
+    if (selectedA<0) [selectedA,selectedB]=move();
+    const roundOffset=Math.floor(selectedA/players)*players;
+    tabu[(roundOffset+seats[selectedA])*tables+tableOf[selectedA]%tables]=used+4+integer(8);
+    tabu[(roundOffset+seats[selectedB])*tables+tableOf[selectedB]%tables]=used+4+integer(8);
+    swap(selectedA,selectedB);
+    used++; sinceBest++;
+    if(energy<best) { best=energy;bestSeats=[...seats];sinceBest=0; }
+  }
+}
+if (symmetry.mode==="tabu") tabuSearch();
 while (used < steps && best > 0) {
   const restart=Math.floor(used/epoch);
-  if (!bestSeats || restart%4 === 0) rebuild(Array.from({length:starterCount},shuffle).flat());
+  if (restart===0 && symmetry.initial) rebuild(bestSeats);
+  else if (!bestSeats || restart%4 === 0) rebuild(Array.from({length:starterCount},shuffle).flat());
   else {
     rebuild(bestSeats);
     for (let i=0; i<2+restart%6; i++) swap(...move());

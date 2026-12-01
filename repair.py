@@ -40,7 +40,7 @@ def extra_groups(n, q, used):
 
 def repair(seed, frozen, conflicts, unique_rotations=True):
     packed = isinstance(seed['rounds'],int)
-    cyclic = packed and 'starter' in seed
+    cyclic = packed and 'starter' in seed and 'group' not in seed and not seed.get('fixedRounds')
     rounds = orbit_rounds(seed) if packed else seed['rounds']
     n,q,r = seed['players'],seed['tables'],len(rounds)
     if not 1 <= frozen < r:
