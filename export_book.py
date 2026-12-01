@@ -60,6 +60,19 @@ def book():
 def bundle(output):
     output.mkdir(parents=True,exist_ok=True)
     (output/'seating-book.json').write_text(json.dumps(book(),separators=(',',':'),ensure_ascii=False)+'\n',encoding='utf-8',newline='\n')
+    from one_five import check as check_prescribed
+    from kakeya import atlas
+    prescribed=[]
+    for path in sorted((HERE/'designs').glob('one-five-*.json')):
+        item,absent=check_prescribed(path,report=False)
+        upper=comb(item['players'],2)//(item['players']+5)
+        if item['players']==23:upper=8
+        prescribed.append(dict(item,id=path.stem,upper=upper,pairs=comb(item['players'],2)-len(absent),
+            reason=('A ninth round would leave one absent pair, but every person has even absence degree.'
+                    if item['players']==23 else 'Counting distinct pairs gives the upper bound.'),
+            upperSource=REPO+'/blob/master/one-five.md'))
+    for name,data in [('one-quintuple-seatings.json',prescribed),('plane-of-eight.json',atlas())]:
+        (output/name).write_text(json.dumps(data,separators=(',',':'),ensure_ascii=False)+'\n',encoding='utf-8',newline='\n')
     sources = [p for p in HERE.iterdir() if p.is_file() and p.suffix in ('.py','.md','.mjs','.txt')]
     for directory in ('schedules','starters','designs'):
         sources.extend((HERE/directory).glob('*.json'))

@@ -33,6 +33,8 @@ def subgroup(candidate,period):
     frozen=len(candidate.get('fixedRounds',[]))
     initial=[relabel(all_rounds[i+j]) for i in range(frozen,len(all_rounds),old) for j in range(stride)]
     settings=dict(period=period,fixedRounds=[relabel(r) for r in all_rounds[:frozen]],initial=initial,mode='tabu')
+    if 'tableSizes' in candidate:
+        settings['tableSizes'] = candidate['tableSizes']
     return [len(c) for c in orbits],settings
 
 

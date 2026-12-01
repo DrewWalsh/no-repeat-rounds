@@ -23,6 +23,8 @@ For each person, write their table number in each round. Two such rows agree in 
 
 For many rosters, simply dividing the number of available pairs by the pairs required per round gives the same upper bound. Six people can reoccupy six singleton tables indefinitely. With at least 37 people, some table contains at least seven. Two of its occupants would have to meet again in a second round at six tables.
 
+The row for 19 answers an older question in a different vocabulary. In 2015 John McSorley reported progress on KPD(19,8), eight rounds with one quadruple and five triples. Label the six tables afresh in each round. The itineraries would be 19 rows of a hexary array with eight columns. Sadhu’s theorem gives a maximum of 18 rows, so KPD(19,8) is impossible. [McSorley’s British Combinatorial Conference abstract, printed p. 114](https://warwick.ac.uk/fac/sci/maths/research/events/2014-15/nonsymposium/25bcc/program/bcc_2015_booklet.pdf#page=116) · [Sadhu, theorem 1.1](https://arxiv.org/html/2608.01606v3#S1)
+
 ## Constructions
 
 The upper bound allows uneven group sizes. A restriction of a packing array can leave two empty seats at one table and none at another. We checked the exact group-size multiset and full attendance in every round of each of the 30 finite schedules.

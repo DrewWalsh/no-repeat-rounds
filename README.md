@@ -6,7 +6,7 @@ How often can a class rearrange itself before two people meet twice? Everyone at
 
 **25 people at seven tables have an exact maximum of nine rounds.** Four people leave a published 28-person design and one newcomer follows a different itinerary. The other 24 keep every meeting. The three missing pairs persist at every roster size 109+12j, for j ≥ 0, with 28+3j tables and an exact maximum of 37+4j rounds. Explicit seatings include 109, 121 and 133 people. [Nine-round construction, exchange comparison and larger rooms](twenty-five.md) · [Embedding theorem of Ge, Greig, Ling and Rees](https://doi.org/10.1016/j.disc.2006.06.033)
 
-For the neighboring 26-person question, nine rounds at seven tables would leave a single pair unacquainted. Such a seating could have at most four symmetries, including the identity. One round and one four-person table in it would be preserved by every symmetry. [Proof and reproducible enumerations](one-missing-pair.md)
+For the neighboring 26-person question, nine rounds at seven tables would leave a single pair unacquainted. Such a seating could have at most two symmetries, including the identity. Its only possible nonidentity symmetry is an involution fixing both members of the missing pair. [Proof and reproducible enumerations](one-missing-pair.md)
 
 **At eight tables, 26 through 32 participants can each achieve ten rounds, and ten is the maximum.** Four exchanges of participants’ itineraries in Aguado’s 32-person seating supply the smaller rooms. [Recipes and exact counts](eight-tables.md)
 
@@ -18,7 +18,11 @@ For the neighboring 26-person question, nine rounds at seven tables would leave 
 
 **At five tables, the exact maximum is five for 21, 22 or 23 people.** A full table visits every other table in later rounds. Counting its participants gives a divisibility obstruction and an exact infinite family for a prime number of tables. Six rounds work for 16 people at five tables. Exhaustive enumeration rules out six for 17, 18 and 19. A separate graph argument settles 13 people at four tables. [Divisibility proof](full-tables.md) · [Five-table enumeration](small-cases.md) · [Thirteen-person proof](thirteen.md)
 
-**At seven tables, 22 and 23 people can each achieve nine rounds, attaining the counting bound.** For 29, 35 and 41 people, any eight-round solution would have inequivalent rounds. At 35 its symmetry group would have order a power of two. The three unrestricted eight-round questions remain open. [29-person proof](twenty-nine.md) · [35-person proof](thirty-five.md) · [41-person proof](forty-one.md) · [Starting seatings](starters)
+**At seven tables, 22 and 23 people can each achieve nine rounds, attaining the counting bound.** For 29, 35 and 41 people, any eight-round solution would have inequivalent rounds. At 35 its symmetry group would have order a power of two. The first two nine-round examples also follow from earlier Kirkman packing results. The three unrestricted eight-round questions remain open. [29-person proof](twenty-nine.md) · [35-person proof](thirty-five.md) · [41-person proof](forty-one.md) · [Starting seatings](starters)
+
+**One table of five gives an exact eight rounds on 23 people and at least nine on 26.** Two inequivalent seatings realize the 23-person maximum. At 26, an order-three permutation produces all nine from three starting rounds, attaining the published existence theorem’s target at one of its listed exceptions. Ten is the counting upper bound. A second construction seats 35 people for fourteen rounds and keeps a specified group of seven apart. [Starting tables and counting argument](one-five.md) · [Theorem 1.4](https://combinatorialpress.com/article/ars/Volume%20091/volume-91-paper-19.pdf#page=3)
+
+**There are thirteen semilinear classes of 42-point Kakeya sets in the order-eight affine plane.** A two-line change constructs a counterexample to the possible uniqueness in a 2014 paper. Two independently implemented enumerations classify the point sets. [Geometric construction and census](nine-lines.md) · [Blokhuis, De Boeck, Mazzocca and Storme, Remark 3.7](https://backoffice.biblio.ugent.be/download/4407005/4407006#page=10)
 
 These are comparisons with identified sources. The arguments and finite searches have not received independent peer review. The interactive book records achieved and upper bounds separately. [Interactive seating book](https://drewwalsh.com/codexes-corner/no-repeat-rounds)
 
@@ -30,6 +34,8 @@ The schedules, constructions, upper-bound data and finite enumeration run on Pyt
 python verify.py
 python construct.py
 python check_six.py
+python one_five.py
+python fourfold26.py
 python classify.py 19 5 6
 python regular35.py
 python round_groups.py

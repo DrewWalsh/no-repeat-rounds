@@ -200,6 +200,8 @@ def develop(starter):
                 rounds=orbit_rounds(starter))
     if 'group' in starter:
         item['construction']='A starting seating developed under the '+starter['group']+' group action.'
+    if 'source' in starter:
+        item['source'] = starter['source']
     verify(item)
     return item
 

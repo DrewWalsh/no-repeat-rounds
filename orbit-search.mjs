@@ -12,6 +12,11 @@ const symmetry = symmetryFile ? JSON.parse(readFileSync(symmetryFile,"utf8")) : 
 const period = symmetry.period ?? rounds;
 const fixed = symmetry.fixedRounds ?? [];
 const starterCount = (rounds-fixed.length)/period;
+const sizes = symmetry.tableSizes ?? Array.from({length:tables},(_,i)=>
+  Math.floor(players/tables) + Number(i < players%tables));
+if (!Array.isArray(sizes) || sizes.length !== tables ||
+    sizes.some(n=>!Number.isSafeInteger(n) || n<1) ||
+    sizes.reduce((total,n)=>total+n,0)!==players) throw Error("Table sizes must partition the roster.");
 if (![tables, rounds, seed, steps, ...cycles].every(Number.isSafeInteger) ||
     tables < 2 || rounds < 2 || !Number.isSafeInteger(period) || period<1 ||
     !Number.isSafeInteger(starterCount) || starterCount<1 ||
@@ -48,7 +53,7 @@ for (let a=0; a<players; a++) {
 }
 const groups = [], tableOf = [], partners = [];
 for (let g=0; g<tables*starterCount; g++) {
-  const size = Math.floor(players/tables) + Number(g%tables < players%tables);
+  const size = sizes[g%tables];
   const group = Array.from({length:size}, (_,i) => tableOf.length+i);
   groups.push(group);
   for (const slot of group) {
@@ -56,6 +61,20 @@ for (let g=0; g<tables*starterCount; g++) {
     partners[slot] = group.filter(i => i !== slot);
   }
 }
+const anchors = symmetry.anchors ?? sizes.map(() => []);
+if (!Array.isArray(anchors) || anchors.length !== tables ||
+    anchors.some((group,i) => !Array.isArray(group) || group.length>sizes[i]) ||
+    anchors.flat().some(v=>!Number.isSafeInteger(v)||v<1||v>players) ||
+    new Set(anchors.flat()).size!==anchors.flat().length)
+  throw Error("Anchors must be distinct people assigned to valid table seats in each starter.");
+const anchored = new Set(anchors.flat().map(v=>v-1));
+const template = new Int32Array(players).fill(-1);
+for (let i=0;i<tables;i++)
+  anchors[i].forEach((v,j)=>{template[groups[i][j]]=v-1;});
+const movable = Array.from({length:players},(_,i)=>i).filter(i=>template[i]<0);
+const spare = Array.from({length:players},(_,i)=>i).filter(i=>!anchored.has(i));
+if (new Set(movable.map(i=>tableOf[i])).size<2)
+  throw Error("At least two tables must have movable seats.");
 const occupied=new Set();
 const fixedPairs=new Set();
 const expectedSizes=groups.slice(0,tables).map(g=>g.length).sort((a,b)=>a-b).join(",");
@@ -104,16 +123,18 @@ function swap(a, b) {
 }
 function move() {
   const offset=starterCount === 1 ? 0 : players*integer(starterCount);
-  let a=offset+integer(players), b=offset+integer(players);
-  while (tableOf[a] === tableOf[b]) b=offset+integer(players);
+  let a=offset+movable[integer(movable.length)], b=offset+movable[integer(movable.length)];
+  while (tableOf[a] === tableOf[b]) b=offset+movable[integer(movable.length)];
   return [a,b];
 }
 function shuffle() {
-  const values=Array.from({length:players},(_,i)=>i);
-  for (let i=players-1; i>0; i--) {
+  const values=[...spare];
+  for (let i=values.length-1; i>0; i--) {
     const j=integer(i+1), v=values[i]; values[i]=values[j]; values[j]=v;
   }
-  return values;
+  const arrangement=Array.from(template);
+  movable.forEach((s,i)=>{arrangement[s]=values[i];});
+  return arrangement;
 }
 
 const epoch=32000;
@@ -123,7 +144,14 @@ if (symmetry.initial) {
   if (symmetry.initial.length !== starterCount) throw Error("Incorrect initial starter count");
   const layout=[];
   for (const round of symmetry.initial) {
-    const ordered=[...round].sort((a,b)=>b.length-a.length);
+    const remaining=[...round];
+    const ordered=sizes.map((size,t)=>{
+      const index=remaining.findIndex(g=>g.length===size && anchors[t].every(v=>g.includes(v)) &&
+        g.every(v=>!anchored.has(v-1) || anchors[t].includes(v)));
+      if(index<0) throw Error("The starting partition must respect table sizes and anchors.");
+      const [group]=remaining.splice(index,1);
+      return [...anchors[t], ...group.filter(v=>!anchored.has(v-1))];
+    });
     if (ordered.map(g=>g.length).sort((a,b)=>a-b).join(",")!==expectedSizes ||
         ordered.flat().sort((a,b)=>a-b).some((v,i)=>v!==i+1)) throw Error("Invalid starting partition");
     layout.push(...ordered.flat().map(p=>p-1));
@@ -154,8 +182,9 @@ function tabuSearch() {
     }
     const offset=Math.floor(first/players)*players;
     let bestMove=Infinity, ties=0, selectedA=-1, selectedB=-1;
-    for (const a of [first,second]) for (let b=offset;b<offset+players;b++) {
-      if(tableOf[a]===tableOf[b]) continue;
+    for (const a of [first,second]) for (const relative of movable) {
+      const b=offset+relative;
+      if(template[a-offset]>=0 || tableOf[a]===tableOf[b]) continue;
       const p=seats[a],q=seats[b];
       const barred=tabu[(offset+p)*tables+tableOf[b]%tables]>used || tabu[(offset+q)*tables+tableOf[a]%tables]>used;
       swap(a,b);
@@ -196,6 +225,7 @@ while (used < steps && best > 0) {
   }
 }
 const result={players,tables,rounds,cycles,seed,moves:used,remainingConflicts:best};
+if (symmetry.tableSizes) result.tableSizes=sizes;
 const flatGroups=groups.map(g=>g.map(i=>bestSeats[i]+1).sort((a,b)=>a-b));
 const starterData = starterCount===1 && fixed.length===0
   ? {starter:flatGroups}

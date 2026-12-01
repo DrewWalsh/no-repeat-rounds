@@ -6,7 +6,7 @@ from itertools import combinations
 from pathlib import Path
 
 
-def verify(schedule):
+def verify(schedule, table_sizes=None):
     players = schedule['players']
     tables = schedule['tables']
     rounds = schedule['rounds']
@@ -14,8 +14,14 @@ def verify(schedule):
         raise ValueError('invalid player or table count')
     if not isinstance(rounds, list) or not rounds:
         raise ValueError('a schedule must contain at least one round')
-    small, big_tables = divmod(players, tables)
-    sizes = [small] * (tables - big_tables) + [small + 1] * big_tables
+    if table_sizes is None:
+        small, big_tables = divmod(players, tables)
+        sizes = [small] * (tables - big_tables) + [small + 1] * big_tables
+    else:
+        sizes = sorted(table_sizes)
+        if (len(sizes)!=tables or any(type(k) is not int or k<1 for k in sizes)
+                or sum(sizes)!=players):
+            raise ValueError('the prescribed table sizes must partition the roster')
     roster = list(range(1, players + 1))
     previous = {}
     for number, groups in enumerate(rounds, 1):
